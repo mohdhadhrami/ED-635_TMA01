@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الخلية الجلفانية - درس تفاعلي</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap');
+:root{
+  --anode:#2196F3;--cathode:#E53935;--electron:#FFC107;--bridge:#4CAF50;
+  --bg:#0a1628;--card:#131f38;--card2:#1a2744;--txt:#e8edf5;--txt2:#8a9bba;
+  --accent:#38bdf8;--ok:#22c55e;--err:#ef4444;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--txt);overflow-x:hidden}
+
+/* ── Top Bar ── */
+.top-bar{position:fixed;top:0;width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 24px;background:rgba(10,22,40,.92);backdrop-filter:blur(12px);z-index:999;border-bottom:1px solid rgba(255,255,255,.06)}
+.logo{height:38px;opacity:.9}
+.logo-noor{height:36px;opacity:.9}
+
+/* ── Progress ── */
+.progress{position:fixed;top:58px;width:100%;height:3px;background:rgba(255,255,255,.06);z-index:998}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--anode),var(--accent));transition:width .5s;border-radius:0 2px 2px 0}
+
+/* ── Nav ── */
+.nav{position:fixed;bottom:0;width:100%;background:rgba(19,31,56,.95);backdrop-filter:blur(12px);padding:12px 24px;display:flex;justify-content:center;align-items:center;gap:14px;z-index:999;border-top:1px solid rgba(255,255,255,.06)}
+.nav-btn{background:var(--card);color:var(--txt);border:1px solid rgba(255,255,255,.1);padding:9px 26px;border-radius:11px;font-family:'Cairo';font-size:14px;font-weight:600;cursor:pointer;transition:.3s;display:flex;align-items:center;gap:6px}
+.nav-btn:hover{background:var(--accent);color:var(--bg);transform:translateY(-2px)}
+.nav-btn:disabled{opacity:.25;cursor:not-allowed;transform:none}
+.page-ind{color:var(--txt2);font-size:13px;font-weight:600;min-width:70px;text-align:center}
+
+/* ── Screens ── */
+.screen{display:none;min-height:100vh;padding:80px 20px 90px;max-width:880px;margin:0 auto;animation:fadeUp .5s ease}
+.screen.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── S1: Main Page ── */
+.s1-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh - 170px);text-align:center}
+.s1-cell-bg{width:280px;height:220px;margin-bottom:24px;opacity:.15;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.s1-title{font-size:2.6rem;font-weight:900;background:linear-gradient(135deg,var(--anode),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;position:relative}
+.s1-sub{font-size:1.05rem;color:var(--txt2);margin-bottom:8px;line-height:1.7}
+.s1-meta{font-size:.88rem;color:var(--txt2);opacity:.7;margin-bottom:30px;line-height:1.9}
+.start-btn{background:linear-gradient(135deg,var(--anode),var(--accent));color:#fff;border:none;padding:14px 52px;border-radius:14px;font-family:'Cairo';font-size:17px;font-weight:700;cursor:pointer;transition:.3s;position:relative}
+.start-btn:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(56,189,248,.3)}
+
+/* ── Section Header ── */
+.sec-hdr{text-align:center;margin-bottom:28px;padding-top:8px}
+.sec-hdr h2{font-size:1.65rem;font-weight:800;margin-bottom:6px}
+.sec-hdr p{color:var(--txt2);font-size:.95rem}
+
+/* ── Cards ── */
+.card{background:var(--card);border-radius:16px;padding:24px;margin-bottom:18px;border:1px solid rgba(255,255,255,.06)}
+.card h3{font-size:1.05rem;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+
+/* ── S2: Motivation ── */
+.motiv-q{font-size:1.2rem;color:var(--accent);font-weight:700;text-align:center;margin-bottom:20px;line-height:1.8}
+.battery-icon{text-align:center;font-size:72px;margin-bottom:20px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.obj-item{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;padding:11px 14px;background:rgba(56,189,248,.04);border-radius:10px;border-right:3px solid var(--accent)}
+.obj-item .n{background:var(--accent);color:var(--bg);width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.obj-item p{font-size:14px;line-height:1.7;color:var(--txt2)}
+
+/* ── S3: Components ── */
+.cell-diagram{background:var(--card);border-radius:18px;padding:20px;border:1px solid rgba(255,255,255,.06);overflow:hidden}
+.cell-svg{width:100%;max-width:740px;margin:0 auto;display:block}
+.cell-svg text{font-family:'Cairo',sans-serif}
+.comp{cursor:pointer;transition:.3s}
+.comp:hover{filter:brightness(1.25)}
+.comp.active{filter:brightness(1.35) drop-shadow(0 0 10px rgba(56,189,248,.5))}
+.info-panel{background:var(--card);border-radius:14px;padding:22px;border:1px solid rgba(255,255,255,.06);margin-top:16px;min-height:100px;transition:.3s}
+.info-panel.hl-a{border-color:var(--anode);box-shadow:0 0 16px rgba(33,150,243,.12)}
+.info-panel.hl-c{border-color:var(--cathode);box-shadow:0 0 16px rgba(229,57,53,.12)}
+.info-panel.hl-b{border-color:var(--bridge);box-shadow:0 0 16px rgba(76,175,80,.12)}
+.info-panel.hl-w{border-color:var(--electron);box-shadow:0 0 16px rgba(255,193,7,.12)}
+.info-panel p{color:var(--txt2);line-height:1.85;font-size:14px}
+.eq-box{background:rgba(255,255,255,.04);padding:10px 16px;border-radius:9px;margin-top:10px;text-align:center;direction:ltr;font-weight:600;font-size:15px;letter-spacing:.5px}
+.click-hint{text-align:center;color:var(--txt2);font-size:13px;margin-top:12px;opacity:.6}
+
+/* ── S4: Reactions ── */
+.reactions-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:600px){.reactions-grid{grid-template-columns:1fr}}
+.rx-card{border-radius:16px;padding:22px;text-align:center}
+.rx-card.ox{background:rgba(33,150,243,.08);border:1px solid rgba(33,150,243,.2)}
+.rx-card.red{background:rgba(229,57,53,.08);border:1px solid rgba(229,57,53,.2)}
+.rx-card h3{margin-bottom:12px}
+.rx-card .eq{font-size:1.15rem;font-weight:700;direction:ltr;margin:12px 0;letter-spacing:1px}
+.rx-card p{color:var(--txt2);font-size:14px;line-height:1.8}
+.overall-rx{background:var(--card);border-radius:14px;padding:20px;text-align:center;border:1px solid rgba(56,189,248,.15)}
+.overall-rx .eq{font-size:1.2rem;font-weight:700;direction:ltr;color:var(--accent);margin:8px 0;letter-spacing:1px}
+
+/* ── S5: Simulation ── */
+.sim-wrap{background:var(--card);border-radius:18px;padding:20px;border:1px solid rgba(255,255,255,.06)}
+.sim-controls{display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.sim-btn{background:rgba(255,255,255,.06);color:var(--txt);border:1px solid rgba(255,255,255,.1);padding:9px 20px;border-radius:10px;font-family:'Cairo';font-size:13px;font-weight:600;cursor:pointer;transition:.3s}
+.sim-btn:hover,.sim-btn.active{background:var(--accent);color:var(--bg)}
+.sim-note{background:rgba(56,189,248,.06);border-radius:12px;padding:16px;margin-top:16px;border-right:4px solid var(--accent)}
+.sim-note h4{color:var(--accent);margin-bottom:6px;font-size:.95rem}
+.sim-note p{color:var(--txt2);line-height:1.8;font-size:14px}
+.sim-note ul{list-style:none;padding:0;margin-top:8px}
+.sim-note ul li{color:var(--txt2);padding:4px 0;font-size:14px;line-height:1.7}
+.sim-note ul li::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:8px;vertical-align:middle}
+.sim-note ul li.e::before{background:var(--electron)}
+.sim-note ul li.z::before{background:var(--anode)}
+.sim-note ul li.cu::before{background:#FF9800}
+.sim-note ul li.s::before{background:var(--bridge)}
+
+/* ── S6: Quiz ── */
+.quiz-card{background:var(--card);border-radius:14px;padding:24px;margin-bottom:16px;border:1px solid rgba(255,255,255,.06)}
+.quiz-card h3{color:var(--accent);margin-bottom:4px;font-size:.95rem}
+.q-text{font-size:1rem;margin-bottom:16px;line-height:1.8}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);color:var(--txt);padding:12px 18px;border-radius:11px;font-family:'Cairo';font-size:14px;cursor:pointer;transition:.3s;text-align:right;line-height:1.6}
+.opt:hover:not(.done){background:rgba(56,189,248,.08);border-color:var(--accent)}
+.opt.ok{background:rgba(34,197,94,.12);border-color:var(--ok);color:var(--ok)}
+.opt.no{background:rgba(239,68,68,.12);border-color:var(--err);color:var(--err)}
+.fb{margin-top:12px;padding:12px 16px;border-radius:9px;font-size:13px;line-height:1.7;display:none}
+.fb.show{display:block}
+.fb.ok{background:rgba(34,197,94,.08);border-right:3px solid var(--ok);color:var(--ok)}
+.fb.no{background:rgba(239,68,68,.08);border-right:3px solid var(--err);color:var(--err)}
+
+/* ── Drag & Drop ── */
+.dnd-area{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.dnd-labels{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px;min-height:44px;padding:8px;background:rgba(255,255,255,.02);border-radius:10px}
+.dnd-label{background:var(--accent);color:var(--bg);padding:6px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:grab;user-select:none;transition:.2s}
+.dnd-label:active{cursor:grabbing;transform:scale(.95)}
+.dnd-label.placed{opacity:.4;cursor:default}
+.dnd-target{border:2px dashed rgba(255,255,255,.15);border-radius:10px;padding:10px;min-height:50px;min-width:100px;text-align:center;transition:.3s;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--txt2)}
+.dnd-target.over{border-color:var(--accent);background:rgba(56,189,248,.06)}
+.dnd-target.filled{border-style:solid;border-color:rgba(255,255,255,.2)}
+.dnd-target.correct{border-color:var(--ok);background:rgba(34,197,94,.08)}
+.dnd-target.wrong{border-color:var(--err);background:rgba(239,68,68,.08)}
+
+/* ── Ordering ── */
+.order-list{display:flex;flex-direction:column;gap:8px}
+.order-item{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);padding:12px 16px;border-radius:10px;cursor:grab;user-select:none;display:flex;align-items:center;gap:10px;transition:.2s;font-size:14px}
+.order-item:active{cursor:grabbing;background:rgba(56,189,248,.1)}
+.order-item .grip{color:var(--txt2);font-size:18px}
+.order-item.correct-pos{border-color:var(--ok);background:rgba(34,197,94,.06)}
+.order-item.wrong-pos{border-color:var(--err);background:rgba(239,68,68,.06)}
+.check-order-btn{margin-top:12px;background:var(--accent);color:var(--bg);border:none;padding:10px 28px;border-radius:10px;font-family:'Cairo';font-size:14px;font-weight:600;cursor:pointer;transition:.3s}
+.check-order-btn:hover{transform:translateY(-2px)}
+
+/* ── Color dot ── */
+.cdot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:6px;vertical-align:middle}
+
+/* ── Responsive ── */
+@media(max-width:600px){
+  .s1-title{font-size:1.8rem}
+  .sec-hdr h2{font-size:1.3rem}
+  .screen{padding:72px 14px 90px}
+  .top-bar{padding:8px 14px}
+  .logo{height:30px}.logo-noor{height:28px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ Top Bar: Logos ══ -->
+<div class="top-bar">
+  <div>
+    <!-- AOU Logo (Right) -->
+    <svg class="logo" viewBox="0 0 200 50" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 5 Q12 0 20 0 L32 0 Q40 0 40 5 L40 5 Q40 0 48 0 L48 0 Q40 0 40 -5 Z" fill="none"/>
+      <path d="M8 45 L8 18 Q8 4 22 4 L30 4 Q44 4 44 18 L44 45 Z M16 28 L36 28 L36 22 L16 22 Z M16 40 L36 40 L36 34 L16 34 Z" fill="#1a3a5c"/>
+      <text x="52" y="22" fill="#1a3a5c" font-family="Arial,sans-serif" font-size="16" font-weight="800">AOU</text>
+      <text x="52" y="37" fill="#1a3a5c" font-family="Cairo,sans-serif" font-size="10" font-weight="600">الجامعة العربية المفتوحة</text>
+    </svg>
+  </div>
+  <div>
+    <!-- Noor Logo (Left) -->
+    <svg class="logo-noor" viewBox="0 0 100 42" xmlns="http://www.w3.org/2000/svg">
+      <text x="50" y="18" text-anchor="middle" fill="#3ddc84" font-family="Cairo,sans-serif" font-size="18" font-weight="800">نور</text>
+      <path d="M68 6 L70 2 L72 6 L76 8 L72 10 L70 14 L68 10 L64 8 Z" fill="#7c6df0"/>
+      <text x="50" y="36" text-anchor="middle" fill="#7c6df0" font-family="Arial,sans-serif" font-size="12" font-weight="800">noor</text>
+    </svg>
+  </div>
+</div>
+
+<!-- ══ Progress ══ -->
+<div class="progress"><div class="progress-fill" id="pFill" style="width:16.6%"></div></div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- ══ SCREEN 1: الصفحة الرئيسية ══ -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen active" id="s1">
+  <div class="s1-wrap" style="position:relative">
+    <!-- Background cell illustration -->
+    <svg class="s1-cell-bg" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+      <rect x="30" y="80" width="140" height="180" rx="6" fill="none" stroke="#2196F3" stroke-width="2" opacity=".3"/>
+      <rect x="230" y="80" width="140" height="180" rx="6" fill="none" stroke="#E53935" stroke-width="2" opacity=".3"/>
+      <rect x="85" y="50" width="16" height="180" rx="3" fill="#2196F3" opacity=".2"/>
+      <rect x="300" y="50" width="16" height="180" rx="3" fill="#E53935" opacity=".2"/>
+      <path d="M 93 50 L 93 30 L 308 30 L 308 50" fill="none" stroke="#FFC107" stroke-width="2" opacity=".2"/>
+      <path d="M 145 100 Q 145 70 200 70 Q 255 70 255 100" fill="none" stroke="#4CAF50" stroke-width="6" opacity=".2"/>
+    </svg>
+
+    <h1 class="s1-title">الخلية الجلفانية</h1>
+    <p class="s1-sub">من التفاعل الكيميائي إلى الطاقة الكهربائية</p>
+    <p class="s1-sub" style="font-size:.95rem">درس تفاعلي لطلبة الصف الحادي عشر<br>مادة الكيمياء ـ وحدة الكيمياء الكهربائية</p>
+    <p class="s1-meta">
+      إعداد / محمد الحضرمي<br>
+      إشراف / د. قاسم العجمي
+    </p>
+    <button class="start-btn" onclick="go(2)">ابدأ الدرس &#8592;</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- ══ SCREEN 2: التهيئة والتحفيز ══ -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s2">
+  <div class="sec-hdr">
+    <h2>&#128161; التهيئة والتحفيز</h2>
+  </div>
+
+  <div class="card">
+    <div class="battery-icon">&#128267;</div>
+    <p class="motiv-q">عزيزي الطالب:<br>هل تساءلت يومًا كيف تعمل البطارية في هاتفك المحمول؟</p>
+    <p style="text-align:center;color:var(--txt2);line-height:1.8;font-size:14px">في هذا الدرس ستتعرف على <strong style="color:var(--accent)">الخلية الجلفانية</strong> التي تحوّل الطاقة الكيميائية إلى طاقة كهربائية.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--accent)">&#127919; أهداف الدرس:</h3>
+    <div class="obj-item">
+      <span class="n">1</span>
+      <p>أن يتعرف الطالب على مكوّنات الخلية الجلفانية.</p>
+    </div>
+    <div class="obj-item">
+      <span class="n">2</span>
+      <p>أن يفسّر الطالب آلية انتقال الإلكترونات في الخلية.</p>
+    </div>
+    <div class="obj-item">
+      <span class="n">3</span>
+      <p>أن يكتب الطالب معادلات الأكسدة والاختزال لتفاعل الخلية.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- ══ SCREEN 3: مكوّنات الخلية الجلفانية ══ -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s3">
+  <div class="sec-hdr">
+    <h2>&#128300; مكوّنات الخلية الجلفانية</h2>
+    <p>انقر على أي مكوّن في الرسم لمعرفة المزيد!</p>
+  </div>
+
+  <div class="cell-diagram">
+    <svg class="cell-svg" viewBox="0 0 760 460" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#90CAF5" stop-opacity=".12"/><stop offset="100%" stop-color="#90CAF5" stop-opacity=".4"/></linearGradient>
+        <linearGradient id="gC" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#42A5F5" stop-opacity=".2"/><stop offset="100%" stop-color="#1565C0" stop-opacity=".55"/></linearGradient>
+      </defs>
+
+      <!-- Wire + Voltmeter -->
+      <g class="comp" data-c="wire" onclick="info('wire')">
+        <path d="M185 115 L185 52 L310 52" fill="none" stroke="#78909C" stroke-width="3.5"/>
+        <path d="M450 52 L575 52 L575 115" fill="none" stroke="#78909C" stroke-width="3.5"/>
+        <circle cx="380" cy="52" r="28" fill="#131f38" stroke="#B0BEC5" stroke-width="2"/>
+        <text x="380" y="48" text-anchor="middle" fill="#e0e0e0" font-size="12" font-weight="700">V</text>
+        <text x="380" y="62" text-anchor="middle" fill="#FFC107" font-size="9" font-weight="700">1.10V</text>
+        <line x1="310" y1="52" x2="352" y2="52" stroke="#78909C" stroke-width="3.5"/>
+        <line x1="408" y1="52" x2="450" y2="52" stroke="#78909C" stroke-width="3.5"/>
+        <text x="380" y="18" text-anchor="middle" fill="#B0BEC5" font-size="12" font-weight="700">فولتميتر</text>
+        <!-- e- arrows -->
+        <text x="248" y="42" text-anchor="middle" fill="#FFC107" font-size="11" font-weight="700">e&#x207B;</text>
+        <polygon points="230,46 238,42 238,50" fill="#FFC107"/>
+        <text x="512" y="42" text-anchor="middle" fill="#FFC107" font-size="11" font-weight="700">e&#x207B;</text>
+        <polygon points="522,46 514,42 514,50" fill="#FFC107"/>
+      </g>
+
+      <!-- Anode (Zn) - Left -->
+      <g class="comp" data-c="anode" onclick="info('anode')">
+        <rect x="80" y="148" width="220" height="220" rx="6" fill="none" stroke="#546E7A" stroke-width="2.5"/>
+        <rect x="82" y="195" width="216" height="171" rx="4" fill="url(#gA)"/>
+        <rect x="175" y="100" width="20" height="230" rx="3" fill="#B0BEC5" stroke="#78909C" stroke-width="1.5"/>
+        <text x="185" y="92" text-anchor="middle" fill="#90CAF5" font-size="15" font-weight="800">Zn</text>
+        <!-- Label: مصعد ـ أكسدة -->
+        <rect x="98" y="130" width="56" height="20" rx="4" fill="rgba(33,150,243,.15)"/>
+        <text x="126" y="144" text-anchor="middle" fill="#2196F3" font-size="11" font-weight="700">مصعد</text>
+        <text x="100" y="164" fill="#546E7A" font-size="9" font-style="italic">Anode &#8722;</text>
+        <!-- Equation near electrode -->
+        <text x="120" y="210" text-anchor="middle" fill="#90CAF5" font-size="10" font-weight="600" direction="ltr">Zn &#8594; Zn&#178;&#8314; + 2e&#x207B;</text>
+        <!-- Ions -->
+        <text x="140" y="280" text-anchor="middle" fill="#5C9DC8" font-size="13" font-weight="700">Zn&#178;&#8314;</text>
+        <text x="230" y="320" text-anchor="middle" fill="#78909C" font-size="10">SO&#8324;&#178;&#x207B;</text>
+        <text x="190" y="395" text-anchor="middle" fill="#90CAF5" font-size="13" font-weight="700">ZnSO&#8324;(aq)</text>
+      </g>
+
+      <!-- Cathode (Cu) - Right -->
+      <g class="comp" data-c="cathode" onclick="info('cathode')">
+        <rect x="460" y="148" width="220" height="220" rx="6" fill="none" stroke="#546E7A" stroke-width="2.5"/>
+        <rect x="462" y="195" width="216" height="171" rx="4" fill="url(#gC)"/>
+        <rect x="565" y="100" width="20" height="230" rx="3" fill="#BCAAA4" stroke="#8D6E63" stroke-width="1.5"/>
+        <text x="575" y="92" text-anchor="middle" fill="#EF9A9A" font-size="15" font-weight="800">Cu</text>
+        <!-- Label: مهبط ـ اختزال -->
+        <rect x="600" y="130" width="56" height="20" rx="4" fill="rgba(229,57,53,.15)"/>
+        <text x="628" y="144" text-anchor="middle" fill="#E53935" font-size="11" font-weight="700">مهبط</text>
+        <text x="600" y="164" fill="#546E7A" font-size="9" font-style="italic">Cathode +</text>
+        <!-- Equation near electrode -->
+        <text x="630" y="210" text-anchor="middle" fill="#EF9A9A" font-size="10" font-weight="600" direction="ltr">Cu&#178;&#8314; + 2e&#x207B; &#8594; Cu</text>
+        <!-- Ions -->
+        <text x="520" y="280" text-anchor="middle" fill="#E57373" font-size="13" font-weight="700">Cu&#178;&#8314;</text>
+        <text x="520" y="320" text-anchor="middle" fill="#78909C" font-size="10">SO&#8324;&#178;&#x207B;</text>
+        <text x="570" y="395" text-anchor="middle" fill="#64B5F6" font-size="13" font-weight="700">CuSO&#8324;(aq)</text>
+      </g>
+
+      <!-- Salt Bridge -->
+      <g class="comp" data-c="bridge" onclick="info('bridge')">
+        <path d="M250 195 L250 150 Q250 125 280 125 L480 125 Q510 125 510 150 L510 195" fill="none" stroke="#B0BEC5" stroke-width="13" stroke-linecap="round" opacity=".35"/>
+        <path d="M250 195 L250 153 Q250 132 280 132 L480 132 Q510 132 510 153 L510 195" fill="none" stroke="#CFD8DC" stroke-width="6" stroke-linecap="round" opacity=".65"/>
+        <text x="380" y="120" text-anchor="middle" fill="#4CAF50" font-size="12" font-weight="700">قنطرة ملحية</text>
+        <text x="380" y="148" text-anchor="middle" fill="#A5D6A7" font-size="11" font-weight="600">KCl</text>
+        <!-- Ion arrows -->
+        <text x="320" y="140" fill="#81C784" font-size="9">Cl&#x207B; &#8592;</text>
+        <text x="430" y="140" fill="#81C784" font-size="9">&#8594; K&#8314;</text>
+      </g>
+
+      <!-- Legend -->
+      <g transform="translate(80,420)">
+        <rect x="-10" y="-12" width="600" height="30" rx="7" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
+        <circle cx="10" cy="3" r="5" fill="#2196F3"/><text x="22" y="7" fill="#8a9bba" font-size="10">مصعد (أكسدة)</text>
+        <circle cx="140" cy="3" r="5" fill="#E53935"/><text x="152" y="7" fill="#8a9bba" font-size="10">مهبط (اختزال)</text>
+        <circle cx="280" cy="3" r="5" fill="#FFC107"/><text x="292" y="7" fill="#8a9bba" font-size="10">إلكترونات</text>
+        <circle cx="395" cy="3" r="5" fill="#4CAF50"/><text x="407" y="7" fill="#8a9bba" font-size="10">قنطرة ملحية</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="info-panel" id="infoP">
+    <h3>&#128073; اختر مكوّنًا من الرسم</h3>
+    <p>انقر على أي جزء من الخلية الجلفانية أعلاه لمعرفة تفاصيل وظيفته في التفاعل الكهروكيميائي.</p>
+  </div>
+  <p class="click-hint">&#128161; جرّب النقر على قطب Zn أو Cu أو القنطرة الملحية أو السلك</p>
+
+  <div class="card" style="margin-top:16px">
+    <h3>&#128196; ملخص المكوّنات</h3>
+    <p style="color:var(--txt2);line-height:1.9;font-size:14px">
+      <span class="cdot" style="background:var(--anode)"></span> <strong>قطب الخارصين (Zn) ـ المصعد:</strong> يحدث عنده تفاعل الأكسدة.<br>
+      <span class="cdot" style="background:var(--cathode)"></span> <strong>قطب النحاس (Cu) ـ المهبط:</strong> يحدث عنده تفاعل الاختزال.<br>
+      <span class="cdot" style="background:var(--bridge)"></span> <strong>الجسر الملحي:</strong> يربط بين المحلولين ويحافظ على التوازن الكهربائي.<br>
+      <span class="cdot" style="background:var(--electron)"></span> <strong>السلك الموصل:</strong> ينقل الإلكترونات من المصعد إلى المهبط.
+    </p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- ══ SCREEN 4: تفاعلات الأكسدة والاختزال ══ -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s4">
+  <div class="sec-hdr">
+    <h2>&#9889; تفاعلات الأكسدة والاختزال</h2>
+  </div>
+
+  <div class="reactions-grid">
+    <!-- Oxidation -->
+    <div class="rx-card ox">
+      <h3 style="color:var(--anode)">&#128309; تفاعل الأكسدة عند المصعد</h3>
+      <p style="color:var(--anode);font-size:.9rem">(قطب الخارصين)</p>
+      <div class="eq" style="color:var(--anode)">Zn &#8594; Zn&#178;&#8314; + 2e&#x207B;</div>
+      <p>يفقد الخارصين إلكترونين ويتحول إلى أيون موجب يذوب في المحلول. يتآكل القطب تدريجيًا.</p>
+    </div>
+    <!-- Reduction -->
+    <div class="rx-card red">
+      <h3 style="color:var(--cathode)">&#128308; تفاعل الاختزال عند المهبط</h3>
+      <p style="color:var(--cathode);font-size:.9rem">(قطب النحاس)</p>
+      <div class="eq" style="color:var(--cathode)">Cu&#178;&#8314; + 2e&#x207B; &#8594; Cu</div>
+      <p>تكتسب أيونات النحاس الإلكترونات وتترسب على القطب كنحاس صلب. يزداد كتلة القطب تدريجيًا.</p>
+    </div>
+  </div>
+
+  <div class="overall-rx">
+    <h3 style="color:var(--accent);font-size:1rem">&#128260; التفاعل الكلي</h3>
+    <div class="eq">Zn + Cu&#178;&#8314; &#8594; Zn&#178;&#8314; + Cu</div>
+    <p style="color:var(--electron);font-size:.9rem;margin-top:4px">EMF = +1.10 V</p>
+  </div>
+
+  <!-- Reference diagram -->
+  <div class="card" style="margin-top:16px;text-align:center">
+    <svg viewBox="0 0 760 320" style="max-width:700px;width:100%" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="gA2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#90CAF5" stop-opacity=".1"/><stop offset="100%" stop-color="#90CAF5" stop-opacity=".35"/></linearGradient>
+        <linearGradient id="gC2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#42A5F5" stop-opacity=".18"/><stop offset="100%" stop-color="#1565C0" stop-opacity=".5"/></linearGradient>
+      </defs>
+      <!-- Anode highlighted -->
+      <rect x="60" y="90" width="200" height="190" rx="6" fill="none" stroke="#2196F3" stroke-width="2"/>
+      <rect x="62" y="130" width="196" height="148" rx="4" fill="url(#gA2)"/>
+      <rect x="148" y="60" width="18" height="200" rx="3" fill="#B0BEC5" stroke="#2196F3" stroke-width="1.5"/>
+      <text x="157" y="52" text-anchor="middle" fill="#2196F3" font-size="14" font-weight="800">Zn</text>
+      <text x="157" y="305" text-anchor="middle" fill="#2196F3" font-size="12" font-weight="700">مصعد ـ أكسدة</text>
+      <!-- blue highlight area -->
+      <rect x="55" y="55" width="210" height="232" rx="10" fill="rgba(33,150,243,.06)" stroke="#2196F3" stroke-width="1" stroke-dasharray="6,3"/>
+
+      <!-- Cathode highlighted -->
+      <rect x="500" y="90" width="200" height="190" rx="6" fill="none" stroke="#E53935" stroke-width="2"/>
+      <rect x="502" y="130" width="196" height="148" rx="4" fill="url(#gC2)"/>
+      <rect x="588" y="60" width="18" height="200" rx="3" fill="#BCAAA4" stroke="#E53935" stroke-width="1.5"/>
+      <text x="597" y="52" text-anchor="middle" fill="#E53935" font-size="14" font-weight="800">Cu</text>
+      <text x="600" y="305" text-anchor="middle" fill="#E53935" font-size="12" font-weight="700">مهبط ـ اختزال</text>
+      <!-- red highlight area -->
+      <rect x="495" y="55" width="210" height="232" rx="10" fill="rgba(229,57,53,.06)" stroke="#E53935" stroke-width="1" stroke-dasharray="6,3"/>
+
+      <!-- Wire -->
+      <path d="M157 60 L157 25 L597 25 L597 60" fill="none" stroke="#78909C" stroke-width="3"/>
+      <!-- Arrows connecting equations -->
+      <line x1="270" y1="170" x2="490" y2="170" stroke="#FFC107" stroke-width="2" stroke-dasharray="6,3"/>
+      <polygon points="490,170 482,166 482,174" fill="#FFC107"/>
+      <text x="380" y="162" text-anchor="middle" fill="#FFC107" font-size="11" font-weight="700">انتقال e&#x207B;</text>
+      <!-- Salt bridge -->
+      <path d="M230 130 Q230 100 280 100 L480 100 Q530 100 530 130" fill="none" stroke="#4CAF50" stroke-width="8" stroke-linecap="round" opacity=".4"/>
+      <text x="380" y="95" text-anchor="middle" fill="#4CAF50" font-size="10" font-weight="600">قنطرة ملحية</text>
+    </svg>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- ══ SCREEN 5: محاكاة عمل الخلية ══ -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s5">
+  <div class="sec-hdr">
+    <h2>&#9654;&#65039; محاكاة عمل الخلية الجلفانية</h2>
+    <p>شاهد كيف تعمل الخلية الجلفانية!</p>
+  </div>
+
+  <div class="sim-wrap">
+    <svg class="cell-svg" viewBox="0 0 760 380" id="simSvg" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="gA3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#90CAF5" stop-opacity=".1"/><stop offset="100%" stop-color="#90CAF5" stop-opacity=".35"/></linearGradient>
+        <linearGradient id="gC3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#42A5F5" stop-opacity=".18"/><stop offset="100%" stop-color="#1565C0" stop-opacity=".5"/></linearGradient>
+      </defs>
+      <!-- Anode -->
+      <rect x="80" y="100" width="220" height="220" rx="6" fill="none" stroke="#546E7A" stroke-width="2.5"/>
+      <rect x="82" y="145" width="216" height="173" rx="4" fill="url(#gA3)"/>
+      <rect id="znBar" x="175" y="65" width="20" height="230" rx="3" fill="#B0BEC5" stroke="#78909C" stroke-width="1.5"/>
+      <text x="185" y="55" text-anchor="middle" fill="#2196F3" font-size="13" font-weight="800">Zn (مصعد)</text>
+      <!-- Cathode -->
+      <rect x="460" y="100" width="220" height="220" rx="6" fill="none" stroke="#546E7A" stroke-width="2.5"/>
+      <rect x="462" y="145" width="216" height="173" rx="4" fill="url(#gC3)"/>
+      <rect id="cuBar" x="565" y="65" width="20" height="230" rx="3" fill="#BCAAA4" stroke="#8D6E63" stroke-width="1.5"/>
+      <text x="575" y="55" text-anchor="middle" fill="#E53935" font-size="13" font-weight="800">Cu (مهبط)</text>
+      <!-- Cu deposit layer -->
+      <rect id="cuDeposit" x="565" y="270" width="20" height="0" rx="2" fill="#FF9800" opacity=".6"/>
+      <!-- Wire -->
+      <path id="simWire" d="M185 65 L185 25 Q185 12 200 12 L560 12 Q575 12 575 25 L575 65" fill="none" stroke="#78909C" stroke-width="3.5"/>
+      <!-- Salt bridge -->
+      <path d="M250 145 Q250 110 290 110 L470 110 Q510 110 510 145" fill="none" stroke="#4CAF50" stroke-width="10" stroke-linecap="round" opacity=".4"/>
+      <text x="380" y="105" text-anchor="middle" fill="#4CAF50" font-size="11" font-weight="600">قنطرة ملحية</text>
+
+      <!-- Animated electron dots -->
+      <g id="electrons"></g>
+      <!-- Animated Zn ions -->
+      <g id="znIons"></g>
+      <!-- Salt bridge ions -->
+      <g id="saltIons"></g>
+    </svg>
+
+    <div class="sim-controls">
+      <button class="sim-btn" id="playBtn" onclick="toggleSim()">&#9654; تشغيل</button>
+      <button class="sim-btn" onclick="setSpeed(1)">سرعة عادية</button>
+      <button class="sim-btn" onclick="setSpeed(2)">سرعة مضاعفة</button>
+      <button class="sim-btn" onclick="setSpeed(0.5)">سرعة بطيئة</button>
+    </div>
+  </div>
+
+  <div class="sim-note">
+    <h4>&#128064; لاحظ أثناء المحاكاة:</h4>
+    <ul>
+      <li class="e">حركة الإلكترونات (النقاط الصفراء) من المصعد إلى المهبط عبر السلك.</li>
+      <li class="z">ذوبان ذرات الخارصين في المحلول (أيونات زرقاء).</li>
+      <li class="cu">ترسّب النحاس على المهبط (طبقة برتقالية).</li>
+      <li class="s">حركة الأيونات في الجسر الملحي (أسهم خضراء).</li>
+    </ul>
+    <p style="margin-top:8px">يمكنك التحكم في سرعة المحاكاة وإيقافها مؤقتًا.</p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- ══ SCREEN 6: التقييم التكويني ══ -->
+<!-- ════════════════════════════════════════════ -->
+<div class="screen" id="s6">
+  <div class="sec-hdr">
+    <h2>&#128221; التقييم التكويني</h2>
+    <p>اختبر فهمك!</p>
+  </div>
+
+  <!-- Q1: Drag & Drop -->
+  <div class="quiz-card" id="dndQuiz">
+    <h3>السؤال الأول: سحب وإفلات</h3>
+    <p class="q-text">ضع التسميات الصحيحة على أجزاء الخلية الجلفانية في الرسم الصامت.</p>
+
+    <div class="dnd-labels" id="labelBank">
+      <div class="dnd-label" draggable="true" data-val="المصعد (Zn)">المصعد (Zn)</div>
+      <div class="dnd-label" draggable="true" data-val="المهبط (Cu)">المهبط (Cu)</div>
+      <div class="dnd-label" draggable="true" data-val="القنطرة الملحية">القنطرة الملحية</div>
+      <div class="dnd-label" draggable="true" data-val="السلك الموصل">السلك الموصل</div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="dnd-target" data-answer="المصعد (Zn)" style="border-color:rgba(33,150,243,.3)">
+        <span style="color:#2196F3;font-size:12px">القطب الأيسر &#9650;</span>
+      </div>
+      <div class="dnd-target" data-answer="المهبط (Cu)" style="border-color:rgba(229,57,53,.3)">
+        <span style="color:#E53935;font-size:12px">القطب الأيمن &#9650;</span>
+      </div>
+      <div class="dnd-target" data-answer="القنطرة الملحية" style="border-color:rgba(76,175,80,.3)">
+        <span style="color:#4CAF50;font-size:12px">الأنبوب العلوي &#9650;</span>
+      </div>
+      <div class="dnd-target" data-answer="السلك الموصل" style="border-color:rgba(255,193,7,.3)">
+        <span style="color:#FFC107;font-size:12px">الخط العلوي &#9650;</span>
+      </div>
+    </div>
+    <div class="fb" id="dndFb"></div>
+  </div>
+
+  <!-- Q2: Multiple Choice -->
+  <div class="quiz-card" id="q2">
+    <h3>السؤال الثاني: اختيار من متعدد</h3>
+    <p class="q-text">ما اتجاه تدفق الإلكترونات في الخلية الجلفانية؟</p>
+    <div class="opts">
+      <button class="opt" onclick="mc(2,this,false)">أ) من المهبط إلى المصعد</button>
+      <button class="opt" onclick="mc(2,this,true)">ب) من المصعد إلى المهبط</button>
+      <button class="opt" onclick="mc(2,this,false)">ج) في كلا الاتجاهين</button>
+      <button class="opt" onclick="mc(2,this,false)">د) لا تتدفق الإلكترونات</button>
+    </div>
+    <div class="fb" id="fb2"></div>
+  </div>
+
+  <!-- Q3: Ordering -->
+  <div class="quiz-card" id="q3">
+    <h3>السؤال الثالث: الترتيب</h3>
+    <p class="q-text">رتّب خطوات عمل الخلية الجلفانية ترتيبًا صحيحًا (اسحب العناصر):</p>
+    <div class="order-list" id="orderList">
+      <div class="order-item" draggable="true" data-order="3"><span class="grip">&#9776;</span> ترسّب النحاس على المهبط</div>
+      <div class="order-item" draggable="true" data-order="1"><span class="grip">&#9776;</span> تأكسد الخارصين وفقدان إلكترونات</div>
+      <div class="order-item" draggable="true" data-order="4"><span class="grip">&#9776;</span> انتقال الأيونات عبر القنطرة الملحية</div>
+      <div class="order-item" draggable="true" data-order="2"><span class="grip">&#9776;</span> انتقال الإلكترونات عبر السلك من المصعد إلى المهبط</div>
+    </div>
+    <button class="check-order-btn" onclick="checkOrder()">&#10003; تحقق من الترتيب</button>
+    <div class="fb" id="fb3"></div>
+  </div>
+</div>
+
+<!-- ══ Navigation ══ -->
+<div class="nav">
+  <button class="nav-btn" id="nxtB" onclick="next()"><span>&#8592;</span> التالي</button>
+  <span class="page-ind" id="pgInd">1 / 6</span>
+  <button class="nav-btn" id="prvB" onclick="prev()" disabled>السابق <span>&#8594;</span></button>
+</div>
+
+<script>
+// ── Navigation ──
+let cur=1; const tot=6; let score=0; const answered=new Set();
+function go(n){document.getElementById('s'+cur).classList.remove('active');cur=n;document.getElementById('s'+cur).classList.add('active');upNav();scrollTo({top:0,behavior:'smooth'})}
+function next(){if(cur<tot)go(cur+1)} function prev(){if(cur>1)go(cur-1)}
+function upNav(){document.getElementById('prvB').disabled=cur===1;document.getElementById('nxtB').disabled=cur===tot;document.getElementById('pgInd').textContent=cur+' / '+tot;document.getElementById('pFill').style.width=(cur/tot*100)+'%'}
+
+// ── S3: Info Panel ──
+const iData={
+  anode:{t:'&#9898; المصعد ـ قطب الخارصين (Zn)',txt:'القطب السالب الذي تحدث عنده عملية <strong>الأكسدة</strong>. تفقد ذرات الخارصين إلكترونين وتتحول إلى أيونات Zn²⁺ تذوب في المحلول، مما يؤدي إلى تآكل القطب تدريجيًا.',eq:'Zn(s) → Zn²⁺(aq) + 2e⁻',hl:'hl-a'},
+  cathode:{t:'&#128308; المهبط ـ قطب النحاس (Cu)',txt:'القطب الموجب الذي يحدث عنده <strong>الاختزال</strong>. تكتسب أيونات النحاس Cu²⁺ الموجودة في المحلول إلكترونين وتترسب على سطح القطب كذرات نحاس صلبة.',eq:'Cu²⁺(aq) + 2e⁻ → Cu(s)',hl:'hl-c'},
+  bridge:{t:'&#128994; القنطرة الملحية',txt:'أنبوب يحتوي محلول ملحي (KCl) يربط بين نصفي الخلية. وظيفته <strong>الحفاظ على التعادل الكهربائي</strong> بالسماح لأيونات Cl⁻ بالانتقال نحو محلول الخارصين وأيونات K⁺ نحو محلول النحاس.',eq:'K⁺ → نحو المهبط | Cl⁻ → نحو المصعد',hl:'hl-b'},
+  wire:{t:'&#128993; السلك الموصل والفولتميتر',txt:'السلك الخارجي هو المسار الذي تنتقل عبره <strong>الإلكترونات</strong> من المصعد (Zn) إلى المهبط (Cu). يُقاس فرق الجهد بالفولتميتر ويبلغ <strong>1.10 فولت</strong>.',eq:'EMF = E°(cathode) − E°(anode) = +0.34 − (−0.76) = +1.10 V',hl:'hl-w'}
+};
+function info(c){const p=document.getElementById('infoP'),d=iData[c];p.className='info-panel '+d.hl;p.innerHTML='<h3>'+d.t+'</h3><p>'+d.txt+'</p><div class="eq-box">'+d.eq+'</div>';document.querySelectorAll('.comp').forEach(e=>e.classList.remove('active'));document.querySelector('.comp[data-c="'+c+'"]').classList.add('active');p.scrollIntoView({behavior:'smooth',block:'nearest'})}
+
+// ── S5: Simulation ──
+let simRunning=false,simSpeed=1,simFrame=0,simRAF=null;
+const electronDots=[];const znIonDots=[];
+function createElectrons(){
+  const g=document.getElementById('electrons');g.innerHTML='';electronDots.length=0;
+  for(let i=0;i<8;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r','4');c.setAttribute('fill','#FFC107');c.setAttribute('opacity','0');c.style.filter='drop-shadow(0 0 3px #FFC107)';g.appendChild(c);electronDots.push({el:c,t:i*0.125,phase:'wire'})}
+}
+function createZnIons(){
+  const g=document.getElementById('znIons');g.innerHTML='';znIonDots.length=0;
+  for(let i=0;i<4;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r','3');c.setAttribute('fill','#64B5F6');c.setAttribute('opacity','0');g.appendChild(c);znIonDots.push({el:c,t:i*0.25,y:200+Math.random()*80})}
+}
+// Wire path points for electrons
+const wirePts=[{x:185,y:65},{x:185,y:12},{x:380,y:12},{x:575,y:12},{x:575,y:65}];
+function interpWire(t){
+  const segs=[[0,1],[1,2],[2,3],[3,4]];const lens=[53,195,195,53];const total=496;
+  let dist=t*total,acc=0;
+  for(let i=0;i<4;i++){if(acc+lens[i]>=dist){const f=(dist-acc)/lens[i];const a=wirePts[segs[i][0]],b=wirePts[segs[i][1]];return{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f}}acc+=lens[i]}
+  return wirePts[4];
+}
+let depositH=0;
+function simLoop(){
+  if(!simRunning)return;
+  simFrame++;
+  const spd=0.003*simSpeed;
+  // Electrons along wire
+  electronDots.forEach(d=>{d.t+=spd;if(d.t>1)d.t-=1;const p=interpWire(d.t);d.el.setAttribute('cx',p.x);d.el.setAttribute('cy',p.y);d.el.setAttribute('opacity','0.9')});
+  // Zn ions dissolving
+  znIonDots.forEach(d=>{d.t+=spd*0.4;if(d.t>1)d.t-=1;const x=175-d.t*60;d.el.setAttribute('cx',x);d.el.setAttribute('cy',d.y+Math.sin(simFrame*0.03+d.t*10)*8);d.el.setAttribute('opacity',d.t<0.8?'0.7':'0')});
+  // Cu deposit grows
+  if(depositH<25){depositH+=0.005*simSpeed;const dep=document.getElementById('cuDeposit');dep.setAttribute('height',depositH);dep.setAttribute('y',295-depositH)}
+  simRAF=requestAnimationFrame(simLoop);
+}
+function toggleSim(){
+  simRunning=!simRunning;
+  document.getElementById('playBtn').innerHTML=simRunning?'&#9646;&#9646; إيقاف':'&#9654; تشغيل';
+  if(simRunning){createElectrons();createZnIons();simLoop()}else{cancelAnimationFrame(simRAF)}
+}
+function setSpeed(s){simSpeed=s;document.querySelectorAll('.sim-btn').forEach((b,i)=>{if(i>0)b.classList.remove('active');if((i===1&&s===1)||(i===2&&s===2)||(i===3&&s===0.5))b.classList.add('active')})}
+
+// ── S6: Quiz - Multiple Choice ──
+const fbs={2:{ok:'أحسنت! الإلكترونات تنتقل من المصعد (Zn) إلى المهبط (Cu) عبر السلك الخارجي.',no:'ليس تمامًا. تذكّر: الإلكترونات تتحرر عند المصعد وتنتقل إلى المهبط.'}};
+function mc(q,btn,ok){
+  if(answered.has('mc'+q))return;answered.add('mc'+q);
+  const card=document.getElementById('q'+q),fb=document.getElementById('fb'+q);
+  card.querySelectorAll('.opt').forEach(b=>b.classList.add('done'));
+  if(ok){btn.classList.add('ok');fb.className='fb ok show';fb.textContent=fbs[q].ok;score++}
+  else{btn.classList.add('no');card.querySelectorAll('.opt').forEach(b=>{if(b.onclick.toString().includes('true'))b.classList.add('ok')});fb.className='fb no show';fb.textContent=fbs[q].no}
+}
+
+// ── S6: Drag & Drop ──
+let dragEl=null;
+document.querySelectorAll('.dnd-label').forEach(el=>{
+  el.addEventListener('dragstart',e=>{dragEl=el;e.dataTransfer.effectAllowed='move';setTimeout(()=>el.style.opacity='.5',0)});
+  el.addEventListener('dragend',()=>{el.style.opacity='1'});
+});
+document.querySelectorAll('.dnd-target').forEach(tgt=>{
+  tgt.addEventListener('dragover',e=>{e.preventDefault();tgt.classList.add('over')});
+  tgt.addEventListener('dragleave',()=>tgt.classList.remove('over'));
+  tgt.addEventListener('drop',e=>{
+    e.preventDefault();tgt.classList.remove('over');
+    if(!dragEl||tgt.classList.contains('filled'))return;
+    const val=dragEl.dataset.val,ans=tgt.dataset.answer;
+    tgt.textContent=val;tgt.classList.add('filled');dragEl.classList.add('placed');dragEl.draggable=false;
+    if(val===ans)tgt.classList.add('correct');else tgt.classList.add('wrong');
+    // Check if all placed
+    const allPlaced=document.querySelectorAll('.dnd-label.placed').length===4;
+    if(allPlaced){const allOk=document.querySelectorAll('.dnd-target.correct').length===4;const fb=document.getElementById('dndFb');if(allOk){fb.className='fb ok show';fb.textContent='ممتاز! جميع الإجابات صحيحة.';score++}else{fb.className='fb no show';fb.textContent='بعض الإجابات غير صحيحة. راجع التسميات الملونة بالأحمر.'}}
+  });
+});
+
+// ── S6: Ordering ──
+const orderList=document.getElementById('orderList');
+let dragItem=null;
+orderList.querySelectorAll('.order-item').forEach(item=>{
+  item.addEventListener('dragstart',e=>{dragItem=item;e.dataTransfer.effectAllowed='move';setTimeout(()=>item.style.opacity='.4',0)});
+  item.addEventListener('dragend',()=>{item.style.opacity='1'});
+  item.addEventListener('dragover',e=>{e.preventDefault();const rect=item.getBoundingClientRect();const mid=rect.top+rect.height/2;if(e.clientY<mid)item.before(dragItem);else item.after(dragItem)});
+});
+function checkOrder(){
+  const items=orderList.querySelectorAll('.order-item');let correct=true;
+  items.forEach((item,i)=>{const expected=i+1;if(parseInt(item.dataset.order)===expected){item.classList.add('correct-pos');item.classList.remove('wrong-pos')}else{item.classList.add('wrong-pos');item.classList.remove('correct-pos');correct=false}});
+  const fb=document.getElementById('fb3');
+  if(correct){fb.className='fb ok show';fb.textContent='أحسنت! الترتيب صحيح بالكامل.';score++}
+  else{fb.className='fb no show';fb.textContent='الترتيب غير صحيح. الترتيب الصحيح: تأكسد الخارصين ← انتقال الإلكترونات ← ترسب النحاس ← انتقال الأيونات عبر القنطرة.'}
+}
+</script>
+</body>
+</html>
